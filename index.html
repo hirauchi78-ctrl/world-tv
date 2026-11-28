@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>World TV v4.0 Enhanced — 世界のテレビ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1220;--panel:#121c30;--panel2:#182642;--line:#24365c;--txt:#eef3ff;--sub:#9db1d6;--acc:#4da3ff;--acc2:#22c55e;--bad:#f87171;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0b1220 85%,rgba(11,18,32,0));padding:10px 12px 6px}
+h1{font-size:19px;margin:0;display:flex;align-items:center;gap:8px}
+h1 .sub{font-size:11px;color:var(--sub);font-weight:400}
+.playerwrap{background:#000;border-radius:var(--radius);overflow:hidden;margin:8px 12px 0;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block}
+.nowbar{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.nowbar .name{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55vw}
+.badge{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.status{font-size:12px;color:var(--sub);padding:0 12px 8px;min-height:18px}
+.status.err{color:var(--bad)}
+.controls{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+button,.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:8px 11px;font-size:13px;cursor:pointer}
+button:active{transform:scale(.97)}
+button.on{border-color:var(--acc);color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04122b;font-weight:700}
+select,input[type=text]{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font-size:14px;width:100%}
+.toolbar{padding:10px 12px 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toolbar .full{grid-column:1/-1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--sub);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);color:#04122b;border-color:var(--acc);font-weight:700}
+.meta{padding:4px 12px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid{padding:8px 12px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;cursor:pointer;position:relative;min-height:86px;display:flex;flex-direction:column;gap:6px}
+.card:active{transform:scale(.98)}
+.card.playing{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}
+.card.failed{opacity:.45}
+.card .logo{height:34px;display:flex;align-items:center}
+.card .logo img{max-height:34px;max-width:110px;object-fit:contain;border-radius:4px}
+.card .logo .ph{font-size:22px}
+.card .cname{font-size:13.5px;font-weight:600;line-height:1.35;word-break:break-word}
+.card .cgroup{font-size:11px;color:var(--sub)}
+.card .star{position:absolute;top:6px;right:6px;background:none;border:none;font-size:17px;padding:4px;color:#64748b}
+.card .star.fav{color:#facc15}
+.empty{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px;line-height:1.7}
+details.help{margin:0 12px 28px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;font-size:13px;line-height:1.8;color:var(--sub)}
+details.help summary{color:var(--txt);font-weight:700;cursor:pointer}
+details.help b{color:var(--txt)}
+.card .cdesc{font-size:11.5px;color:var(--sub);line-height:1.55}
+#yt{width:100%;aspect-ratio:16/9;border:0;background:#000;display:block}
+.hidden{display:none!important}
+input[type=file]{display:none}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal h3{margin:0 0 8px;font-size:15px}
+.modal p{margin:0 0 10px;font-size:12px;color:var(--sub);line-height:1.6}
+.modal input{margin-bottom:12px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legal{margin:8px 12px 0;padding:10px 12px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:12px;font-size:11.5px;color:#fecaca;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>📺 World TV <span class="sub">世界の無料公開テレビを Android で · v4.0 Enhanced</span></h1>
+</header>
+
+<div class="legal">⚠️ 本アプリは汎用プレイヤーです。プレイリストの内容・合法性は保証しません。公式が無料公開している配信のみを視聴し、権利者からの申し出があれば該当チャンネルを削除します。通信量に注意（1時間0.7〜3GB）。</div>
+<div class="playerwrap">
+  <iframe id="yt" class="hidden" title="YouTubeプレイヤー" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <video id="video" controls playsinline crossorigin="anonymous" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%23071018'/%3E%3Ctext x='320' y='172' font-size='44' text-anchor='middle'%3E%F0%9F%93%BA%3C/text%3E%3Ctext x='320' y='216' font-size='17' fill='%239db1d6' text-anchor='middle'%3E%E4%B8%8B%E3%81%AE%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB%E3%82%92%E3%82%BF%E3%83%83%E3%83%97%E3%81%97%E3%81%A6%E5%86%8D%E7%94%9F%3C/text%3E%3C/svg%3E"></video>
+</div>
+<div class="nowbar">
+  <span class="name" id="nowName">未選択</span>
+  <span class="badge" id="nowGroup">—</span>
+  <span class="badge" id="nowQuality">—</span>
+</div>
+<div class="status" id="status">読み込み中…</div>
+<div class="controls">
+  <button id="btnFavNow">☆ お気に入り</button>
+  <button id="btnFS">⛶ 全画面</button>
+  <button id="btnPiP">▣ 小窓 (PiP)</button>
+  <button id="btnWake">☀ 画面ON維持</button>
+  <select id="quality" style="width:auto;flex:0 0 auto" title="画質"><option value="-1">画質: 自動</option></select>
+</div>
+
+<div class="toolbar">
+  <select id="sourceSel" aria-label="ソース"></select>
+  <button id="btnReload">↻ 一覧を再取得</button>
+  <div class="full"><input type="text" id="search" placeholder="🔍 チャンネル名・ジャンルで検索" autocomplete="off"></div>
+  <div class="full" style="display:flex;gap:6px;flex-wrap:wrap">
+    <button id="chipHttps" class="on">HTTPSのみ</button>
+    <button id="chipFavOnly">★ お気に入りのみ</button>
+    <button id="btnCustom">＋ 自分のプレイリストURL</button>
+    <label class="btn" for="fileIn">📂 .m3uファイル</label>
+    <input type="file" id="fileIn" accept=".m3u,.m3u8,text/plain">
+  </div>
+</div>
+
+<div class="chips" id="groupChips"></div>
+<div class="meta"><span id="count"></span><span id="srcInfo"></span></div>
+<div class="grid" id="grid"></div>
+<div class="empty hidden" id="empty">チャンネルが見つかりません。<br>検索を変えるか、別の国・カテゴリを選んでください。</div>
+
+<details class="help">
+  <summary>使い方・Androidにアプリとして入れる方法・注意</summary>
+  <p><b>アプリとして使う:</b> Android の Chrome でこのファイル（または公開URL）を開き、メニュー ⋮ →「ホーム画面に追加」/「アプリをインストール」を選ぶと、アイコンから全画面のアプリのように起動できます。インストール不要のWebアプリです。このHTML単体ではService Workerによる完全なオフライン起動には対応していません。正式なPWA化にはHTTPS配信と別ファイルのService Workerが必要です。APK化も別途対応できます。</p>
+  <p><b>データ源:</b> 放送局が公式に無料公開しているストリームへのリンク集 <b>iptv-org</b>（GitHub Pages, CORS許可済み）の国別・カテゴリ別プレイリストを直接読みます。当アプリ自体は映像を保存・再送信していません。</p>
+  <p><b>再生できないチャンネルがあります:</b> 地域制限（その国からしか見られない）、ブラウザで送れない参照元/UA指定、CORS非対応、配信停止・時間外などが理由です。その場合は別のチャンネル、または同じ局の別ストリームをお試しください。「HTTPSのみ」を外すと件数は増えますが、httpsページでは混在コンテンツとして止まる場合があります。</p>
+  <p><b>日本のBS・CSについて:</b> 「日本のBS・CS公式配信リンク」には放送局・配信事業者の公式サイトを掲載しています。BS/CSの全番組が無料でインターネット同時配信されているわけではなく、契約・ログイン・公式アプリが必要な場合があります。非公式の無断配信リンクは掲載していません。</p>
+  <p><b>日本の民放について:</b> 地上波（日テレ・テレ朝・TBS・テレ東・フジテレビ等）の放送をそのまま無料で同時配信する公式サービスはありません。そのため「日本の民放」では、各系列の公式YouTubeニュースライブ（アプリ内で再生。地上波の番組そのものではなく、配信時間帯のみ）と、各局の公式見逃し配信（TVer・テレ朝動画・TBS FREE・ネットもテレ東・FOD）へのリンクをまとめています。地方局の番組の見逃しは主にTVerで探せます。</p>
+  <p><b>日本の地上波について:</b> NHK総合や民放キー局は無料の世界向けライブ配信をしていないため含まれません。日本からは NHK World-Japan（国際放送）、ウェザーニュース、ショッピング系などが公開されています。</p>
+  <p><b>通信量:</b> ライブ映像は1時間あたり約0.7〜3GB程度使うことがあります。Wi-Fi推奨です。</p>
+  <p><b>お気に入り</b>はこの端末のブラウザ内（localStorage）にだけ保存されます。</p>
+</details>
+
+
+<div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>カスタムプレイリストURL</h3>
+    <p>m3u / m3u8 のURLを貼り付け。CORS許可されたURLのみブラウザで読めます。</p>
+    <input type="text" id="customInput" placeholder="https://example.com/playlist.m3u" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <button id="btnCustomCancel">キャンセル</button>
+      <button id="btnCustomOk" class="primary">読み込む</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script>
+"use strict";
+/* ============ World TV (single file) ============
+   Data: https://iptv-org.github.io/iptv/  (publicly available streams, CORS: *)
+   Player: hls.js (CDN) / native HLS fallback
+================================================== */
+const $=s=>document.querySelector(s);
+const video=$("#video"), statusEl=$("#status"), grid=$("#grid");
+
+const COUNTRIES=[["jp","🇯🇵 日本"],["us","🇺🇸 アメリカ"],["uk","🇬🇧 イギリス"],["ca","🇨🇦 カナダ"],["au","🇦🇺 オーストラリア"],["nz","🇳🇿 ニュージーランド"],["de","🇩🇪 ドイツ"],["at","🇦🇹 オーストリア"],["ch","🇨🇭 スイス"],["fr","🇫🇷 フランス"],["be","🇧🇪 ベルギー"],["nl","🇳🇱 オランダ"],["it","🇮🇹 イタリア"],["es","🇪🇸 スペイン"],["pt","🇵🇹 ポルトガル"],["ie","🇮🇪 アイルランド"],["se","🇸🇪 スウェーデン"],["no","🇳🇴 ノルウェー"],["dk","🇩🇰 デンマーク"],["fi","🇫🇮 フィンランド"],["pl","🇵🇱 ポーランド"],["cz","🇨🇿 チェコ"],["gr","🇬🇷 ギリシャ"],["tr","🇹🇷 トルコ"],["il","🇮🇱 イスラエル"],["ae","🇦🇪 UAE"],["sa","🇸🇦 サウジアラビア"],["eg","🇪🇬 エジプト"],["za","🇿🇦 南アフリカ"],["in","🇮🇳 インド"],["pk","🇵🇰 パキスタン"],["bd","🇧🇩 バングラデシュ"],["id","🇮🇩 インドネシア"],["my","🇲🇾 マレーシア"],["sg","🇸🇬 シンガポール"],["th","🇹🇭 タイ"],["vn","🇻🇳 ベトナム"],["ph","🇵🇭 フィリピン"],["kr","🇰🇷 韓国"],["cn","🇨🇳 中国"],["tw","🇹🇼 台湾"],["hk","🇭🇰 香港"],["mx","🇲🇽 メキシコ"],["br","🇧🇷 ブラジル"],["ar","🇦🇷 アルゼンチン"],["cl","🇨🇱 チリ"],["co","🇨🇴 コロンビア"],["pe","🇵🇪 ペルー"],["ru","🇷🇺 ロシア"],["ua","🇺🇦 ウクライナ"]];
+const CATEGORIES=[["news","📰 ニュース"],["general","📺 総合"],["entertainment","🎭 エンタメ"],["music","🎵 音楽"],["sports","⚽ スポーツ"],["movies","🎬 映画"],["series","📼 ドラマ"],["kids","🧒 キッズ"],["family","👨‍👩‍👧 ファミリー"],["documentary","🦁 ドキュメンタリー"],["culture","🏛 文化"],["science","🔬 科学"],["education","🎓 教育"],["cooking","🍳 料理"],["travel","✈️ 旅行"],["lifestyle","🌿 ライフスタイル"],["business","💹 ビジネス"],["weather","🌦 天気"],["animation","🎨 アニメ"],["comedy","😂 コメディ"],["classic","🕰 クラシック"],["shop","🛍 ショッピング"],["religious","🕊 宗教"],["legislative","🏛 議会"]];
+
+/* おすすめ: iptv-org プレイリストから抜粋した https ストリーム (2026-10-26 確認時点の収録URL) */
+const JAPAN_BSCS_OFFICIAL=[
+ {name:"BS10 公式アプリ案内（つながるジャパネット）",group:"同時配信・ライブ",logo:"",url:"https://www.bs10.jp/app/",external:true,description:"公式アプリでBS10を放送と同時配信（一部番組は対象外）。無料です。リンク先はアプリの案内ページです。"},
+ {name:"スカパー！番組配信",group:"同時配信・ライブ",logo:"",url:"https://streaming.skyperfectv.co.jp/",external:true,description:"要スカパー契約。契約中の対応チャンネルをライブ＋見逃しで視聴できます。番組配信だけの単独契約はできません。日本国内専用。"},
+ {name:"フジテレビONEsmart / TWOsmart / NEXTsmart",group:"同時配信・ライブ",logo:"",url:"https://fod.fujitv.co.jp/",external:true,description:"FODで提供される有料のCS系ライブ配信。ログイン・契約が必要です。"},
+ {name:"WOWOWオンデマンド",group:"同時配信・ライブ",logo:"",url:"https://wod.wowow.co.jp/",external:true,description:"要WOWOW加入。プライム／ライブ／シネマの3ch同時配信＋見逃し。BSアンテナなしでもネット加入できます。TVアプリ内ではBS民放5社の無料4K配信（「4K」アイコン）もあります。"},
+ {name:"QVCジャパン 公式サイト",group:"同時配信・ライブ",logo:"",url:"https://qvc.jp/",external:true,description:"公式サイトのトップを開きます。サイト内のライブ視聴から放送中の番組を見られます。"},
+ {name:"ショップチャンネル 公式サイト",group:"同時配信・ライブ",logo:"",url:"https://www.shopch.jp/",external:true,description:"公式サイトのトップを開きます。サイト内のライブ視聴から放送中の番組を見られます（時間外は放送していない場合があります）。"},
+ {name:"TVer",group:"見逃し・オンデマンド",logo:"",url:"https://tver.jp/",external:true,description:"無料・登録不要（一部機能を除く）。民放BSの一部番組も放送後に見逃し配信されます（全番組ではありません）。ライブ配信ではありません。"},
+ {name:"BS11+ 無料配信",group:"見逃し・オンデマンド",logo:"",url:"https://vod.bs11.jp/free",external:true,description:"BS11+の無料対象番組のページ。BS11の放送全体をライブ配信するサービスではありません（見放題プランは有料）。"},
+ {name:"NHKオンデマンド",group:"見逃し・オンデマンド",logo:"",url:"https://www.nhk-ondemand.jp/",external:true,description:"有料。NHK BSで放送した番組の一部を放送後に配信（見逃し／特選ライブラリー）。BSのライブ同時配信ではありません。"},
+ {name:"TBSチャンネル 配信案内",group:"公式情報・案内",logo:"",url:"https://www.tbs.co.jp/tbs-ch/webcast/",external:true,description:"TBSチャンネル1・2の一部番組を、スカパー！番組配信やJ:COMなどで視聴する方法の公式案内。番組・契約条件があります。"},
+ {name:"BSよしもと 公式サイト",group:"公式情報・案内",logo:"",url:"https://bsy.co.jp/",external:true,description:"インターネット同時配信は2026年3月31日に終了しました。現在は番組情報のほか、見逃しはTVerなど外部配信の案内が中心です。"},
+ {name:"スカパー！公式サイト（加入案内）",group:"公式情報・案内",logo:"",url:"https://www.skyperfectv.co.jp/",external:true,description:"チャンネル選びと加入手続きはこちら。1チャンネルから契約でき加入月は無料。スマホだけで見る場合もB-CAS／ACAS番号が必要です。"},
+ {name:"NHK ONE",group:"公式情報・案内",logo:"",url:"https://www.nhk.or.jp/nhkone/",external:true,description:"参考: NHKの公式配信ですが、対象は地上波（総合・Eテレ）の同時／見逃し配信のみで、BSのライブ配信は対象外です。受信契約が必要です。"},
+ {name:"ひかりTV（テレビアプリ案内）",group:"ケーブル・光・自宅機器",logo:"",url:"https://www.hikaritv.net/user/various/tvapp/",external:true,description:"要ひかりTV契約＋対応チューナー。自宅のチューナーとつなぐと、専門チャンネル・地デジ・BSを自宅でも外出先でもスマホで視聴できます。"},
+ {name:"J:COM STREAM アプリ (Google Play)",group:"ケーブル・光・自宅機器",logo:"",url:"https://play.google.com/store/apps/details?id=com.jcom.android.saku&hl=en_NZ",external:true,description:"J:COM TV契約者向けAndroidアプリ。専門チャンネルのライブ配信や見逃しを視聴できます（プランにより対象が異なります）。"},
+ {name:"どこでもディーガ (Panasonic公式)",group:"ケーブル・光・自宅機器",logo:"",url:"https://panasonic.jp/life/entertainment/260010.html",external:true,description:"自宅レコーダー方式。対応ディーガが受信した放送中番組・録画番組を外出先のスマホで見る公式アプリの案内。見られるのは自宅で受信・契約しているチャンネルです。"}
+];
+
+/* 日本の民放: 地上波そのものの無料同時配信は公式には存在しないため、
+   (1) 各系列の公式YouTubeニュースライブ (アプリ内埋め込み再生)
+   (2) 各局の公式見逃し配信・公式サイトへのリンク で構成する。 */
+const JAPAN_MINPO=[
+ {name:"テレ朝NEWS24（テレビ朝日/ANN）",group:"ニュースライブ（アプリ内再生）",logo:"",url:"https://www.youtube.com/live/coYw-eVU0Ks",yt:"video:coYw-eVU0Ks",description:"テレビ朝日系ANNの24時間ニュースライブ。アプリ内でそのまま再生できます（YouTube公式埋め込み）。地上波放送そのものではありません。"},
+ {name:"日テレNEWS LIVE（日本テレビ/NNN）",group:"ニュースライブ（アプリ内再生）",logo:"",url:"https://www.youtube.com/@ntv_news",yt:"live:UCuTAXTexrhetbOe3zgskJBQ",description:"日本テレビ報道局の公式YouTube。朝・昼・夜のニュースライブなどを配信。アプリ内で再生できます（配信時間帯のみ。時間外は再生されません）。"},
+ {name:"TBS NEWS DIG（TBS/JNN）",group:"ニュースライブ（アプリ内再生）",logo:"",url:"https://www.youtube.com/@tbsnewsdig",yt:"live:UC6AG81pAkf6Lbi_1VC5NmPA",description:"TBS/JNNの公式YouTube。朝・昼・夜のニュースライブなどを配信。アプリ内で再生できます（配信時間帯のみ。時間外は再生されません）。"},
+ {name:"FNNプライムオンライン（フジテレビ/FNN）",group:"ニュースライブ（アプリ内再生）",logo:"",url:"https://www.youtube.com/@FNNnewsCH",yt:"live:UCoQBJMzcwmXrRSHBFAlTsIw",description:"フジテレビ系列28局の公式YouTube。夕方の「イッキ見」ライブなどニュースライブを配信。アプリ内で再生できます（配信時間帯のみ。時間外は再生されません）。"},
+ {name:"TVer",group:"見逃し配信（公式）",logo:"",url:"https://tver.jp/",external:true,description:"民放各局の公式ポータル。見逃し配信が無料・登録不要（一部機能を除く）。対応番組は「リアルタイム配信」で放送と同時に見ることもできます（全番組ではありません）。地方局の番組もここで探せます。"},
+ {name:"テレ朝動画 / テレ朝キャッチアップ",group:"見逃し配信（公式）",logo:"",url:"https://douga.tv-asahi.co.jp/",external:true,description:"テレビ朝日の公式配信。ドラマ・バラエティの見逃しは原則1週間無料（テレ朝キャッチアップ）。過去作・オリジナルは有料のテレ朝動画/TELASAへ。"},
+ {name:"TBS FREE",group:"見逃し配信（公式）",logo:"",url:"https://cu.tbs.co.jp/",external:true,description:"TBSの公式無料配信。ドラマ・バラエティ・報道などの見逃しを登録不要で視聴できます。全話見放題は有料のU-NEXT等へ。"},
+ {name:"ネットもテレ東",group:"見逃し配信（公式）",logo:"",url:"https://video.tv-tokyo.co.jp/",external:true,description:"テレビ東京の公式無料配信。登録不要でドラマ・バラエティ・WBSなどの見逃しが見られます（BSテレ東の番組も一部あり）。日本国内限定。"},
+ {name:"FOD（フジテレビ公式）",group:"見逃し配信（公式）",logo:"",url:"https://fod.fujitv.co.jp/",external:true,description:"フジテレビの公式配信。放送中番組の見逃しは無料、過去作・オリジナルは有料のFODプレミアム。CSのフジテレビONE/TWO/NEXTのライブ配信もここです。"},
+ {name:"ABEMAニュース（ABEMA）",group:"ライブ・公式サイト（外部）",logo:"",url:"https://abema.tv/now-on-air/abema-news",external:true,description:"テレビ朝日などが出資するABEMAのニュース専門チャンネル。24時間無料でライブ配信（外部サイト/アプリで再生）。地上波の番組そのものではありません。"},
+ {name:"日本テレビ 公式サイト",group:"ライブ・公式サイト（外部）",logo:"",url:"https://www.ntv.co.jp/",external:true,description:"見逃し配信はTVerに集約されました（日テレ無料TADAは2026年9月30日で終了）。過去作の見放題はHulu（日テレ系）が案内されています。"}
+];
+
+const CURATED=[
+ {name:"NHK World-Japan",group:"News • 日本/英語",logo:"https://jiotvimages.cdn.jio.com/dare_images/images/NHK_World_Japan.png",url:"https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8"},
+ {name:"ウェザーニュース",group:"Weather • 日本",logo:"https://i.imgur.com/A8uRSTS.png",url:"https://rch01e-alive-hls.akamaized.net/38fb45b25cdb05a1/out/v1/4e907bfabc684a1dae10df8431a84d21/index.m3u8"},
+ {name:"Al Jazeera English",group:"News • カタール/英語",logo:"https://i.imgur.com/7bRVpnu.png",url:"https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8"},
+ {name:"France 24 English",group:"News • フランス/英語",logo:"",url:"https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8"},
+ {name:"DW English",group:"News • ドイツ/英語",logo:"https://i.imgur.com/8MRNFb9.png",url:"https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8"},
+ {name:"ABC News (Australia)",group:"News • オーストラリア",logo:"https://i.imgur.com/BrW7gk8.png",url:"https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8"},
+ {name:"CBC News Network",group:"News • カナダ",logo:"https://i.imgur.com/SjTdhvJ.png",url:"https://d2ny9lo79ujali.cloudfront.net/CBC_News_International.m3u8"},
+ {name:"CGTN",group:"News • 中国/英語",logo:"",url:"https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8"},
+ {name:"Arirang TV (UN)",group:"News • 韓国/英語",logo:"https://i.imgur.com/Jdy3WNm.png",url:"https://amdlive-ch02-ctnd-com.akamaized.net/arirang_2ch/smil:arirang_2ch.smil/playlist.m3u8"},
+ {name:"TRT World",group:"News • トルコ/英語",logo:"",url:"https://mumbai-edge.smartplaytv.in/TRTWorld/index.m3u8"},
+ {name:"Euronews English",group:"News • 欧州/英語",logo:"",url:"https://dash4.antik.sk/live/test_euronews/playlist.m3u8"},
+ {name:"QVC ジャパン",group:"Shop • 日本",logo:"https://i.imgur.com/6TWUVrh.png",url:"https://d1flvb4iqlercm.cloudfront.net/live/live_1080p_2nd.m3u8"},
+ {name:"ショップチャンネル",group:"Shop • 日本",logo:"",url:"https://stream3.shopch.jp/HLS/master.m3u8"},
+ {name:"30A Music",group:"Music • アメリカ",logo:"https://i.imgur.com/gNWg9tl.png",url:"https://30a-tv.com/music.m3u8"},
+ {name:"Trace Africa",group:"Music • アフリカ/フランス",logo:"https://i.imgur.com/kPUkoS7.png",url:"https://channels.trace.plus/Traceprod/AFRICA_FR_hd/index.m3u8"},
+ {name:"Trace Latina",group:"Music • ラテン",logo:"https://i.imgur.com/CUVAi4u.png",url:"https://channels.trace.plus/Traceprod/LATINA_hd/index.m3u8"}
+];
+
+let channels=[], cur=null, hls=null, wakeLock=null;
+let playbackTimer=null, playbackHasStarted=false, wakeLockWanted=false;
+function clearPlaybackTimer(){if(playbackTimer){clearTimeout(playbackTimer);playbackTimer=null}}
+function armPlaybackTimer(c,playId){
+  clearPlaybackTimer(); playbackHasStarted=false;
+  playbackTimer=setTimeout(()=>{
+    if(playId!==playbackRequestId || !cur || cur.url!==c.url || playbackHasStarted) return;
+    failed.add(c.url);
+    setStatus("15秒以内に映像を開始できませんでした。配信停止・地域制限・形式非対応の可能性があります。別のチャンネルをお試しください。",true);
+    try{if(hls)hls.stopLoad()}catch(e){}
+    render();
+  },15000);
+}
+function markPlaybackStarted(){playbackHasStarted=true;clearPlaybackTimer()}
+function syncPiPButton(){
+  const b=$("#btnPiP");
+  const supported=!!(document.pictureInPictureEnabled && video.requestPictureInPicture);
+  const blocked=!!(cur && (cur.yt || cur.external));
+  b.disabled=!supported || blocked;
+  b.title=blocked?"YouTube埋め込み・外部サイトではこのボタンからPiPを開始できません":(!supported?"このブラウザではPiPに対応していません":"小窓再生");
+}
+let httpsOnly=true, favOnly=false, groupFilter="ALL", query="";
+const failed=new Set();
+function readJSON(key,fallback){
+  try { const value=localStorage.getItem(key); return value===null?fallback:JSON.parse(value); }
+  catch(e){ return fallback; }
+}
+function readFavs(){
+  const raw=readJSON("wt_favs",[]);
+  const map=new Map();
+  if(!Array.isArray(raw)) return map;
+  for(const item of raw){
+    // Support both the old object-array format and Map entry arrays.
+    const c=Array.isArray(item)&&item.length===2?item[1]:item;
+    if(c&&typeof c==="object"&&typeof c.url==="string"&&c.url){
+      map.set(c.url,{name:String(c.name||"名称なし"),url:c.url,logo:String(c.logo||""),group:String(c.group||""),external:!!c.external,description:String(c.description||""),yt:String(c.yt||"")});
+    }
+  }
+  return map;
+}
+const favs=readFavs();
+const saveFavs=()=>{
+  try { localStorage.setItem("wt_favs",JSON.stringify([...favs.values()])); }
+  catch(e){ setStatus("お気に入りを保存できません。ブラウザの保存容量・設定を確認してください。",true); }
+};
+
+function setStatus(t,err,loading){statusEl.innerHTML=(loading?'<span class="spinner"></span>':'')+esc(t);statusEl.classList.toggle("err",!!err)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- M3U parser ---------- */
+function parseM3U(text){
+  const out=[];let meta=null;const seen=new Set();
+  for(const raw of String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/)){
+    const line=raw.trim();if(!line)continue;
+    if(line.startsWith("#EXTINF")){
+      let comma=-1,inQuotes=false;
+      for(let i=0;i<line.length;i++){
+        if(line[i]==='"') inQuotes=!inQuotes;
+        else if(line[i]===','&&!inQuotes){comma=i;break;}
+      }
+      const attrs=line.slice(0,comma<0?line.length:comma);
+      const name=comma<0?"(\u540d\u79f0\u306a\u3057)":(line.slice(comma+1).trim()||"(\u540d\u79f0\u306a\u3057)");
+      const getAttr=(key)=>{
+        const re=new RegExp('(?:^|\\s)'+key+'="([^"]*)"','i');
+        return (attrs.match(re)||[])[1]||"";
+      };
+      meta={name,logo:getAttr("tvg-logo"),group:getAttr("group-title")};
+    }else if(line.startsWith("#")){ }
+    else if(meta){
+      if(/^https?:\/\//i.test(line)){
+        if(!seen.has(line)){
+          seen.add(line);
+          out.push({name:meta.name,logo:meta.logo,group:meta.group,url:line});
+        }
+      }
+      meta=null;
+    }
+  }
+  return out;
+}
+
+/* ---------- Source list ---------- */
+const sel=$("#sourceSel");
+function buildSources(){
+  sel.innerHTML="";
+  const og=document.createElement("optgroup");og.label="★ おすすめ（すぐ再生）";
+  const o=document.createElement("option");o.value="curated";o.textContent="おすすめ国際チャンネル";og.appendChild(o);sel.appendChild(og);
+  const ogJapan=document.createElement("optgroup");ogJapan.label="🇯🇵 日本のテレビ（公式）";
+  const oj=document.createElement("option");oj.value="japan-bscs";oj.textContent="日本のBS・CS公式配信リンク";ogJapan.appendChild(oj);
+  const om=document.createElement("option");om.value="japan-minpo";om.textContent="日本の民放（ニュースライブ＋公式配信）";ogJapan.appendChild(om);sel.appendChild(ogJapan);
+  const og2=document.createElement("optgroup");og2.label="国別（iptv-org）";
+  for(const [c,label] of COUNTRIES){const op=document.createElement("option");op.value="country:"+c;op.textContent=label+" のテレビ";og2.appendChild(op)}
+  sel.appendChild(og2);
+  const customOpt=document.createElement("option");customOpt.value="custom";customOpt.textContent="自分のプレイリスト";sel.appendChild(customOpt);
+  const og3=document.createElement("optgroup");og3.label="カテゴリ別（iptv-org）";
+  for(const [c,label] of CATEGORIES){const op=document.createElement("option");op.value="cat:"+c;op.textContent=label;og3.appendChild(op)}
+  sel.appendChild(og3);
+  let last=null;
+  try{last=localStorage.getItem("wt_src");customPlaylistUrl=localStorage.getItem("wt_custom_url")||"";}catch(e){}
+  if(last&&[...sel.options].some(x=>x.value===last))sel.value=last;
+}
+let sourceRequestId=0;
+let customPlaylistUrl="";
+async function loadSource(force){
+  const requestId=++sourceRequestId;
+  const v=sel.value;
+  try{localStorage.setItem("wt_src",v)}catch(e){}
+  groupFilter="ALL";$("#search").value="";query="";
+  if(v==="curated"){
+    channels=CURATED.slice();$("#srcInfo").textContent="内蔵リスト";
+    setStatus("おすすめ "+channels.length+" チャンネル。タップで再生します。");render();return;
+  }
+  if(v==="japan-bscs"){
+    channels=JAPAN_BSCS_OFFICIAL.slice();$("#srcInfo").textContent="日本のBS・CS公式サイト";
+    setStatus("公式配信リンクを表示します。カードをタップすると公式サイトが開きます。ライブ視聴には契約等が必要な場合があります。");render();return;
+  }
+  if(v==="japan-minpo"){
+    channels=JAPAN_MINPO.slice();$("#srcInfo").textContent="日本の民放 公式";
+    setStatus("ニュースライブはアプリ内で再生できます（YouTube公式）。地上波そのものの同時配信は公式にはないため、見逃し配信は各局の公式サービスへのリンクです。");render();return;
+  }
+  if(v==="custom"){
+    if(customPlaylistUrl){await loadCustom(customPlaylistUrl);return;}
+    setStatus("カスタムプレイリストURLを入力してください。",true);return;
+  }
+  const [kind,code]=v.split(":");
+  const url=kind==="country"?`https://iptv-org.github.io/iptv/countries/${code}.m3u`:`https://iptv-org.github.io/iptv/categories/${code}.m3u`;
+  setStatus("プレイリスト取得中… "+url,false,true);
+  try{
+    const r=await fetch(url,{cache:force?"reload":"default"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const text=await r.text();
+    if(requestId!==sourceRequestId)return;
+    channels=parseM3U(text);
+    $("#srcInfo").textContent="iptv-org / "+code;
+    setStatus(channels.length+" チャンネルを取得しました。タップで再生します。");
+  }catch(e){
+    if(requestId!==sourceRequestId)return;
+    channels=[];setStatus("プレイリストを取得できませんでした（"+e.message+"）。通信を確認して再取得してください。",true);
+  }
+  if(requestId===sourceRequestId)render();
+}
+async function loadCustom(url){
+  const clean=String(url||"").trim();
+  let parsed;
+  try{parsed=new URL(clean);if(!["http:","https:"].includes(parsed.protocol))throw new Error("URLはHTTPまたはHTTPSにしてください");}
+  catch(e){setStatus("有効なHTTP/HTTPSのURLを入力してください。",true);return;}
+  const requestId=++sourceRequestId;
+  customPlaylistUrl=parsed.href;
+  // Persist only after the URL has been validated, so a typo does not stick across launches.
+  try{localStorage.setItem("wt_custom_url",customPlaylistUrl);localStorage.setItem("wt_src","custom")}catch(e){}
+  setStatus("カスタムプレイリスト取得中…",false,true);
+  try{
+    const r=await fetch(customPlaylistUrl);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const result=parseM3U(await r.text());
+    if(requestId!==sourceRequestId)return;
+    channels=result;
+    $("#srcInfo").textContent="カスタムURL";
+    setStatus(channels.length+" チャンネルを取得しました。");
+  }catch(e){
+    if(requestId!==sourceRequestId)return;
+    setStatus("取得できませんでした（"+e.message+"）。CORS非対応のURLはブラウザでは読めません。",true);
+  }
+  if(requestId===sourceRequestId)render();
+}
+
+/* ---------- Rendering ---------- */
+function visible(){
+  return channels.filter(c=>{
+    if(httpsOnly&&!c.url.startsWith("https://"))return false;
+    if(favOnly&&!favs.has(c.url))return false;
+    if(groupFilter!=="ALL"&&c.group!==groupFilter)return false;
+    if(query&&!(c.name+" "+c.group+" "+(c.description||"")).toLowerCase().includes(query))return false;
+    return true;
+  });
+}
+function renderChips(){
+  const groups=[...new Set(channels.map(c=>c.group).filter(Boolean))].sort();
+  const box=$("#groupChips");box.innerHTML="";
+  const mk=(label,val)=>{const b=document.createElement("button");b.className="chip"+(groupFilter===val?" on":"");b.textContent=label;b.onclick=()=>{groupFilter=val;render()};box.appendChild(b)};
+  mk("すべて","ALL");
+  for(const g of groups.slice(0,40))mk(g,g);
+  box.classList.toggle("hidden",groups.length<2);
+}
+function render(){
+  renderChips();
+  const list=visible();
+  $("#count").textContent=list.length+" / "+channels.length+" チャンネル表示"+(httpsOnly?"（HTTPSのみ）":"");
+  $("#empty").classList.toggle("hidden",list.length>0);
+  grid.innerHTML="";
+  const frag=document.createDocumentFragment();
+  for(const c of list.slice(0,600)){
+    const d=document.createElement("div");
+    d.className="card"+(cur&&cur.url===c.url?" playing":"")+(failed.has(c.url)?" failed":"");
+    d.innerHTML=`<button class="star ${favs.has(c.url)?"fav":""}" title="お気に入り">${favs.has(c.url)?"★":"☆"}</button>
+      <div class="logo">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'📺'}))">`:`<span class="ph">📺</span>`}</div>
+      <div class="cname">${esc(c.name)}</div><div class="cgroup">${esc(c.group||"—")}</div>${(c.external||c.yt)&&c.description?`<div class="cdesc">${esc(c.description)}</div>`:''}${c.yt?'<div class="cgroup">▶ アプリ内で再生（YouTube公式）</div>':''}${c.external?'<div class="cgroup">↗ 公式サイトを開く</div>':''}`;
+    d.querySelector(".star").onclick=e=>{e.stopPropagation();toggleFav(c)};
+    d.onclick=()=>play(c);
+    frag.appendChild(d);
+  }
+  grid.appendChild(frag);
+  if(list.length>600)$("#count").textContent+=" ※先頭600件まで表示（検索で絞ってください）";
+}
+function toggleFav(c){
+  if(favs.has(c.url))favs.delete(c.url);else favs.set(c.url,c);
+  saveFavs();syncNowFav();render();
+}
+function syncNowFav(){
+  if(!cur)return;
+  $("#btnFavNow").textContent=favs.has(cur.url)?"★ お気に入り済み":"☆ お気に入り";
+  $("#btnFavNow").classList.toggle("on",favs.has(cur.url));
+}
+
+/* ---------- Player ---------- */
+function destroyHls(){if(hls){try{hls.destroy()}catch(e){}hls=null}$("#quality").innerHTML='<option value="-1">画質: 自動</option>';$("#nowQuality").textContent="—"}
+function stopYoutube(){const f=$("#yt");if(f&&!f.classList.contains("hidden")){f.src="about:blank";f.classList.add("hidden")}video.classList.remove("hidden")}
+let playbackRequestId=0;
+function play(c){
+  const playId=++playbackRequestId;
+  if(c.yt){
+    // YouTube official embed (news live). Stops any HLS playback first.
+    destroyHls();
+    try{video.pause();video.removeAttribute("src");video.load();}catch(e){}
+    cur=c;
+    $("#nowName").textContent=c.name;$("#nowGroup").textContent=c.group||"—";$("#nowQuality").textContent="YouTube";
+    try{localStorage.setItem("wt_last",JSON.stringify(c))}catch(e){}
+    syncNowFav();render();
+    clearPlaybackTimer();playbackHasStarted=false;syncPiPButton();
+    const [kind,id]=String(c.yt).split(":");
+    const src=kind==="video"
+      ? "https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0"
+      : "https://www.youtube.com/embed/live_stream?channel="+encodeURIComponent(id)+"&autoplay=1";
+    video.classList.add("hidden");
+    const f=$("#yt");f.src=src;f.classList.remove("hidden");
+    setStatus("▶ 再生中（YouTube公式埋め込み）: "+c.name+" ※画質選択・PiPは使えません。配信していない時間帯はプレイヤーにその旨が表示されます。");
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  if(c.external){
+    // Stop playback and clear the previous stream so the favorite button cannot
+    // accidentally operate on a channel that is no longer selected.
+    destroyHls();stopYoutube();
+    cur=null;
+    try{video.pause();video.removeAttribute("src");video.load();}catch(e){}
+    $("#nowName").textContent=c.name;
+    $("#nowGroup").textContent="外部リンク";
+    $("#btnFavNow").textContent="☆ お気に入り";
+    $("#btnFavNow").classList.remove("on");
+    render();
+    clearPlaybackTimer();playbackHasStarted=false;syncPiPButton();
+    const opened=window.open(c.url,"_blank","noopener,noreferrer");
+    if(opened){setStatus(c.name+" の公式サイトを開きました（再生は停止しました）。再生方法・契約条件はリンク先をご確認ください。");}
+    else{setStatus("公式サイトを開けませんでした。ポップアップがブロックされた場合は、もう一度カードをタップしてください。",true)}
+    return;
+  }
+  cur=c;failed.delete(c.url);
+  $("#nowName").textContent=c.name;$("#nowGroup").textContent=c.group||"—";
+  try{localStorage.setItem("wt_last",JSON.stringify(c))}catch(e){}
+  syncNowFav();render();
+  syncPiPButton();armPlaybackTimer(c,playId);
+  setStatus("接続中… "+c.name);
+  window.scrollTo({top:0,behavior:"smooth"});
+  stopYoutube();destroyHls();
+  video.removeAttribute("src");video.load();
+  const isHls=/\.m3u8($|\?)/i.test(c.url)||c.url.includes("m3u8");
+  if(isHls&&window.Hls&&Hls.isSupported()){
+    hls=new Hls({maxBufferLength:30,enableWorker:true});
+    hls.loadSource(c.url);hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED,(e,data)=>{
+      if(playId!==playbackRequestId)return;
+      setStatus("▶ 再生準備完了: "+c.name+"（"+data.levels.length+" 画質）");
+      const q=$("#quality");q.innerHTML='<option value="-1">画質: 自動</option>';
+      data.levels.forEach((lv,i)=>{const op=document.createElement("option");op.value=i;op.textContent=(lv.height?lv.height+"p":"音声")+(lv.bitrate?" • "+Math.round(lv.bitrate/1000)+"kbps":"");q.appendChild(op)});
+      video.play().catch(()=>setStatus("再生ボタンを押してください（自動再生が止められました）"));
+    });
+    hls.on(Hls.Events.LEVEL_SWITCHED,(e,data)=>{if(playId!==playbackRequestId||!hls)return;const lv=hls.levels[data.level];if(lv)$("#nowQuality").textContent=lv.height?lv.height+"p":"—"});
+    let netRetry=0,mediaRetry=0;
+    hls.on(Hls.Events.ERROR,(e,data)=>{
+      if(playId!==playbackRequestId||!data.fatal)return;
+      if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&netRetry<2){
+        netRetry++;setStatus("通信エラー…再接続します ("+netRetry+"/2)");hls.startLoad();return;
+      }
+      if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&mediaRetry<2){
+        mediaRetry++;setStatus("メディアエラー…復旧を試みます ("+mediaRetry+"/2)");hls.recoverMediaError();return;
+      }
+      failed.add(c.url);
+      setStatus("再生できませんでした。地域制限・CORS・配信停止・時間外の可能性があります。別のチャンネルをお試しください。",true);render();
+    });
+  }else if(video.canPlayType("application/vnd.apple.mpegurl")){
+    video.src=c.url;video.play().catch(()=>{});
+    setStatus("▶ 再生中（ネイティブHLS）: "+c.name);
+  }else{
+    video.src=c.url;video.play().catch(()=>setStatus("この形式はブラウザで再生できない可能性があります",true));
+  }
+}
+video.addEventListener("playing",()=>{markPlaybackStarted(); if(cur) setStatus("▶ 再生中: "+cur.name);});
+video.addEventListener("timeupdate",()=>{if(!video.paused && video.currentTime>0) markPlaybackStarted();});
+video.addEventListener("waiting",()=>{if(playbackHasStarted && cur) setStatus("映像を読み込み中… "+cur.name);});
+video.addEventListener("error",()=>{
+  if(!cur || cur.yt || cur.external) return;
+  clearPlaybackTimer(); failed.add(cur.url);
+  setStatus("読み込めませんでした。配信停止・形式非対応・地域制限の可能性があります。別のチャンネルをお試しください。",true);
+  render();
+});
+
+/* ---------- Controls ---------- */
+$("#quality").onchange=e=>{if(hls)hls.currentLevel=parseInt(e.target.value,10)};
+$("#btnFavNow").onclick=()=>{if(cur)toggleFav(cur)};
+$("#btnFS").onclick=()=>{const w=$(".playerwrap");if(document.fullscreenElement)document.exitFullscreen();else if(w.requestFullscreen)w.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen()};
+$("#btnPiP").onclick=async()=>{
+  if(cur && (cur.yt || cur.external)){setStatus("YouTube埋め込み・外部サイトでは、このPiPボタンは利用できません。動画プレイヤー側の機能をご利用ください。",true);return;}
+  try{
+    if(document.pictureInPictureElement) await document.exitPictureInPicture();
+    else if(document.pictureInPictureEnabled && video.requestPictureInPicture) await video.requestPictureInPicture();
+    else throw new Error("unsupported");
+  }catch(e){setStatus("この端末/ブラウザでは小窓再生に未対応です",true)}
+};
+$("#btnWake").onclick=async()=>{
+  if(wakeLockWanted){
+    wakeLockWanted=false;
+    try{if(wakeLock)await wakeLock.release()}catch(e){}
+    wakeLock=null;$("#btnWake").classList.remove("on");setStatus("画面ON維持を解除しました");
+  }else{
+    try{
+      if(!("wakeLock" in navigator))throw new Error("unsupported");
+      wakeLock=await navigator.wakeLock.request("screen");wakeLockWanted=true;$("#btnWake").classList.add("on");setStatus("画面ON維持を有効にしました");
+      wakeLock.addEventListener("release",()=>{wakeLock=null;if(!wakeLockWanted)$("#btnWake").classList.remove("on")});
+    }catch(e){wakeLockWanted=false;wakeLock=null;$("#btnWake").classList.remove("on");setStatus("画面ON維持に対応していないか、許可されませんでした",true)}
+  }
+};
+document.addEventListener("visibilitychange",async()=>{
+  if(document.visibilityState==="visible" && wakeLockWanted && !wakeLock){
+    try{
+      wakeLock=await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release",()=>{wakeLock=null;if(!wakeLockWanted)$("#btnWake").classList.remove("on")});
+      $("#btnWake").classList.add("on");
+    }catch(e){wakeLock=null;$("#btnWake").classList.remove("on");setStatus("画面ON維持を再開できませんでした。ボタンを押して再試行してください",true)}
+  }
+});
+$("#chipHttps").onclick=e=>{httpsOnly=!httpsOnly;e.target.classList.toggle("on",httpsOnly);render()};
+$("#chipFavOnly").onclick=e=>{favOnly=!favOnly;e.target.classList.toggle("on",favOnly);render()};
+let searchTimer=null;
+$("#search").addEventListener("input",e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{query=e.target.value.trim().toLowerCase();render();},200);});
+sel.onchange=()=>loadSource(false);
+$("#btnReload").onclick=()=>loadSource(true);
+const modal=$("#customModal"), customInput=$("#customInput");
+function openCustomModal(){customInput.value=customPlaylistUrl||"";modal.classList.remove("hidden");setTimeout(()=>customInput.focus(),50);}
+function closeCustomModal(){modal.classList.add("hidden");}
+$("#btnCustom").onclick=()=>openCustomModal();
+$("#btnCustomCancel").onclick=()=>closeCustomModal();
+$("#btnCustomOk").onclick=()=>{
+  const u=customInput.value.trim();
+  if(!u) return;
+  sel.value="custom";
+  closeCustomModal();
+  loadCustom(u);
+};
+modal.addEventListener("click",e=>{ if(e.target===modal) closeCustomModal(); });
+customInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){ e.preventDefault(); $("#btnCustomOk").click(); }
+  if(e.key==="Escape"){ closeCustomModal(); }
+});
+$("#fileIn").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  // Invalidate pending network playlist loads so they cannot overwrite this file.
+  const requestId=++sourceRequestId;
+  try{
+    const text=await f.text();
+    if(requestId!==sourceRequestId)return;
+    channels=parseM3U(text);
+    $("#srcInfo").textContent="ファイル: "+f.name;
+    setStatus(channels.length+" チャンネルをファイルから読み込みました。");
+    render();
+  }catch(err){setStatus("ファイルを読み込めませんでした: "+err.message,true)}
+  finally{e.target.value="";}
+});
+
+/* ---------- Install (PWA-lite) ---------- */
+try{
+  const manifest={name:"World TV",short_name:"World TV",start_url:location.href,display:"standalone",background_color:"#0b1220",theme_color:"#0b1220",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E",sizes:"any",type:"image/svg+xml"}]};
+  const l=document.createElement("link");l.rel="manifest";l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(l);
+}catch(e){}
+
+/* ---------- Init ---------- */
+syncPiPButton();
+buildSources();
+loadSource(false).then(()=>{
+  const last=readJSON("wt_last",null);
+  if(last&&typeof last.name==="string"&&!["japan-bscs","japan-minpo","custom"].includes(sel.value))setStatus("前回: "+last.name+" — カードをタップすると再生します。下のリストからも選べます。");
+});
+</script>
+</body>
+</html>
